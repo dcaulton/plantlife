@@ -1,0 +1,168 @@
+[project]
+name = "plantlife"
+version = "0.1.0"
+description = "Purpose-built, long-term restoration tracking and knowledge system for active prairie and savanna renaturalization. Botany-led, input-first, source-of-truth for serious yard-scale ecological restoration work."
+readme = "README.md"
+license = {text = "Proprietary / All Rights Reserved (Dave Caulton)"}
+authors = [
+    {name = "Dave Caulton", email = "dcaulton@gmail.com"}
+]
+requires-python = ">=3.12"
+dependencies = [
+    # Core web
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    # Data validation & settings
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.5.0",
+    # Database - Postgres + PostGIS + pgvector
+    "sqlalchemy>=2.0.35",
+    "psycopg[binary]>=3.2.0",
+    "geoalchemy2>=0.15.0",
+    "pgvector>=0.3.0",
+    "alembic>=1.13.0",
+    # Graph
+    "neo4j>=5.23.0",
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "structlog>=24.4.0",  # structured logging for serious ops
+    "rich>=15.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Quality
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+    "pre-commit>=3.8.0",
+    # Testing
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "testcontainers>=4.8.0",  # postgres + neo4j for integration tests
+    "httpx>=0.27.0",  # for FastAPI TestClient + future iNat
+    # Type stubs if needed
+    "types-python-dateutil>=2.9.0",
+]
+docs = [
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dcaulton/plantlife"
+Repository = "https://github.com/dcaulton/plantlife"
+Issues = "https://github.com/dcaulton/plantlife/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/plantlife"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "README.md",
+    "pyproject.toml",
+    "alembic/",
+    "docker-compose.yml",
+    "Makefile",
+]
+
+# =============================================================================
+# Tooling Configuration (clean from day one)
+# =============================================================================
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+fix = true
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+    "TCH",    # flake8-type-checking (for lazy imports)
+]
+ignore = [
+    "E501",   # line too long (handled by formatter + black compat)
+    "B008",   # do not perform function calls in argument defaults (FastAPI Depends is fine)
+    "ARG002", # unused method argument (common in base classes / ABCs)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["plantlife"]
+force-sort-within-sections = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+strict_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+strict_equality = true
+show_error_codes = true
+show_column_numbers = true
+
+# Plugins / overrides for ecosystem libs (relax where needed)
+[[tool.mypy.overrides]]
+module = [
+    "geoalchemy2.*",
+    "pgvector.*",
+    "neo4j.*",
+    "alembic.*",
+    "testcontainers.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "unit: fast unit tests (no external services)",
+    "integration: tests requiring docker (testcontainers or compose)",
+    "slow: long-running tests",
+]
+
+[tool.coverage.run]
+source = ["src/plantlife"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+# uv configuration (recommended workflow)
+[tool.uv]
+dev-dependencies = [
+    "plantlife[dev]",
+]
+
+# Note: run `uv sync` (or `uv sync --dev`) to create .venv and lockfile
+
+[tool.alembic]
+script_location = "src/plantlife/db/migrations"

@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint-and-typecheck:
+    name: Lint + Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies (including dev)
+        run: |
+          uv sync --dev
+
+      - name: Ruff lint + format check
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+      - name: mypy type check
+        run: |
+          uv run mypy src
+
+  test:
+    name: Tests (with testcontainers)
+    runs-on: ubuntu-latest
+    needs: lint-and-typecheck
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          uv sync --dev
+
+      - name: Run pytest (integration tests will spin Postgres + Neo4j via testcontainers)
+        run: |
+          uv run pytest -v --tb=short
+        env:
+          # testcontainers will manage its own containers; no need for docker-compose here
+          PYTHONDONTWRITEBYTECODE: 1
+
+  # Future job example (when we have a build step or docker image):
+  # build:
+  #   needs: [lint-and-typecheck, test]
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - ...
