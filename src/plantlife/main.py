@@ -5,17 +5,18 @@ Phase 0 skeleton — health checks, OpenAPI docs, and foundation for routers.
 Deliberately minimal until core models and services are in place.
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 import logging
 import os
-from contextlib import asynccontextmanager
 from typing import Any
 
-import structlog
 from dotenv import load_dotenv
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from rich.console import Console
+import structlog
 
 from plantlife.api.v1.routers import debug
 from plantlife.core.config import get_settings
@@ -29,12 +30,13 @@ logging.getLogger().setLevel(os.getenv("LOG_LEVEL", "INFO"))
 log = structlog.get_logger()
 console = Console()
 
+
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Application lifespan manager (startup/shutdown hooks)."""
     console.print(f"[bold green]🚀 {settings.service_name} starting[/]")
     yield
-    console.print("[bold red]⏹️  sound-detection shutting down[/]")
+    console.print(f"[bold red]⏹️  sound-detection shutting down {app.title}[/]")
 
 
 app = FastAPI(
@@ -59,6 +61,7 @@ app.add_middleware(
 )
 
 app.include_router(debug.router)
+
 
 @app.get("/health", tags=["System"], summary="Liveness probe")
 async def health() -> dict[str, Any]:

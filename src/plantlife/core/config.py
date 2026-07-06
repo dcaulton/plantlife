@@ -7,7 +7,7 @@ All secrets and connection strings live here (never hard-coded).
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, PostgresDsn, AnyUrl
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,12 +30,12 @@ class Settings(BaseSettings):
     port: int = 8130
 
     # Postgres (SQLAlchemy 2.0 + psycopg + PostGIS + pgvector)
-    database_url: PostgresDsn = Field(
+    database_url: str = Field(
         default="postgresql+psycopg://plantlife:plantlife@localhost:5435/plantlife"
     )
 
     # Neo4j
-    neo4j_uri: AnyUrl = Field(default="bolt://localhost:7688")
+    neo4j_uri: str = Field(default="bolt://localhost:7688")
     neo4j_user: str = "neo4j"
     neo4j_password: str = Field(default="plantlife123", repr=False)
     neo4j_database: str = "neo4j"

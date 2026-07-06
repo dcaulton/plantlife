@@ -1,5 +1,5 @@
-import os
 from functools import lru_cache
+import os
 
 from neo4j import Driver, GraphDatabase
 

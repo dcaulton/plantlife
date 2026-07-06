@@ -1,15 +1,12 @@
 """SQLModel definitions for the expanded domain model."""
 
-import uuid
 from datetime import UTC, datetime
-from typing import Any
+import uuid
 
-from sqlalchemy import UUID as SA_UUID
-from sqlalchemy import ForeignKey
-from sqlmodel import JSON, Column, Field, Relationship, SQLModel
+from sqlmodel import Field, SQLModel
 
 
-class Site(SQLModel, table=True):  # type: ignore[call-arg]
+class Site(SQLModel, table=True):
     """A physical site/parcel (yard or remote location)."""
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
@@ -20,5 +17,3 @@ class Site(SQLModel, table=True):  # type: ignore[call-arg]
     timezone: str = Field(default="UTC", description="IANA timezone name, e.g. America/Chicago")
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
-
-    microphones: list["Microphone"] = Relationship(back_populates="site")

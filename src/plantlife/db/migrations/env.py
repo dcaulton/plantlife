@@ -1,19 +1,18 @@
-import os
+from contextlib import suppress
 from logging.config import fileConfig
+import os
+
 from alembic import context
-from sqlalchemy import create_engine, engine_from_config, pool
+from sqlalchemy import create_engine, pool
 from sqlmodel import SQLModel
 
 config = context.config
 
 if config.config_file_name is not None:
-    try:
+    with suppress(Exception):
         fileConfig(config.config_file_name)
-    except Exception:
-        pass
 
 # Import your models so Alembic can see them
-from plantlife.db import models   # This triggers all model imports
 
 target_metadata = SQLModel.metadata
 
@@ -43,7 +42,7 @@ def run_migrations_online() -> None:
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
 
     connectable = create_engine(
-        url, # type: ignore[arg-type]
+        url,  # type: ignore[arg-type]
         poolclass=pool.NullPool,
     )
 
