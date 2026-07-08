@@ -30,9 +30,7 @@ class Settings(BaseSettings):
     port: int = 8130
 
     # Postgres (SQLAlchemy 2.0 + psycopg + PostGIS + pgvector)
-    database_url: str = Field(
-        default="postgresql+psycopg://plantlife:plantlife@localhost:5435/plantlife"
-    )
+    database_url: str = Field(default="postgresql+psycopg://plant:plant@localhost:5435/plantlife")
 
     # Neo4j
     neo4j_uri: str = Field(default="bolt://localhost:7688")

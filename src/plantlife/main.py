@@ -18,7 +18,15 @@ from fastapi.responses import JSONResponse
 from rich.console import Console
 import structlog
 
-from plantlife.api.v1.routers import debug
+from plantlife.api.v1.routers import (
+    debug,
+    observations,
+    photo_points,
+    sites,
+    taxa,
+    work_events,
+    zones,
+)
 from plantlife.core.config import get_settings
 
 settings = get_settings()
@@ -61,6 +69,12 @@ app.add_middleware(
 )
 
 app.include_router(debug.router)
+app.include_router(observations.router)
+app.include_router(photo_points.router)
+app.include_router(sites.router)
+app.include_router(taxa.router)
+app.include_router(work_events.router)
+app.include_router(zones.router)
 
 
 @app.get("/health", tags=["System"], summary="Liveness probe")

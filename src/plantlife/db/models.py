@@ -10,18 +10,13 @@ Core entities:
 - PhotoPoint
 """
 
-from __future__ import annotations
-
 from datetime import date, datetime
 from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import func
+from sqlalchemy.orm import relationship as sa_relationship
 from sqlmodel import JSON, Column, Field, Relationship, SQLModel
-
-# =============================================================================
-# Mixins
-# =============================================================================
 
 
 class TimestampMixin:
@@ -35,21 +30,14 @@ class TimestampMixin:
     )
 
 
-# =============================================================================
-# Site
-# =============================================================================
-
-
 class Site(SQLModel, TimestampMixin, table=True):
     __tablename__ = "sites"
 
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True)
     slug: str | None = Field(default=None, unique=True, index=True)
-
     lat: float | None = None
     lon: float | None = None
-
     map_image_path: str | None = None
     description: str | None = None
 
@@ -57,23 +45,18 @@ class Site(SQLModel, TimestampMixin, table=True):
         default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}")
     )
 
-    zones: list[Zone] = Relationship(
-        back_populates="site", sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    zones: list["Zone"] = Relationship(
+        back_populates="site", sa_relationship=sa_relationship("Zone", back_populates="site")
     )
-    observations: list[Observation] = Relationship(
-        back_populates="site", sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    observations: list["Observation"] = Relationship(
+        back_populates="site", sa_relationship=sa_relationship("Observation", back_populates="site")
     )
-    work_events: list[WorkEvent] = Relationship(
-        back_populates="site", sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    work_events: list["WorkEvent"] = Relationship(
+        back_populates="site", sa_relationship=sa_relationship("WorkEvent", back_populates="site")
     )
-    photo_points: list[PhotoPoint] = Relationship(
-        back_populates="site", sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    photo_points: list["PhotoPoint"] = Relationship(
+        back_populates="site", sa_relationship=sa_relationship("PhotoPoint", back_populates="site")
     )
-
-
-# =============================================================================
-# Zone
-# =============================================================================
 
 
 class Zone(SQLModel, TimestampMixin, table=True):
@@ -81,7 +64,6 @@ class Zone(SQLModel, TimestampMixin, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     site_id: int = Field(foreign_key="sites.id", index=True)
-
     name: str
     description: str | None = None
     sort_order: int = Field(default=0, index=True)
@@ -90,14 +72,15 @@ class Zone(SQLModel, TimestampMixin, table=True):
         default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}")
     )
 
-    site: Site | None = Relationship(back_populates="zones")
-    observations: list[Observation] = Relationship(back_populates="zone")
-    work_events: list[WorkEvent] = Relationship(back_populates="zone")
-
-
-# =============================================================================
-# Taxon (starter)
-# =============================================================================
+    site: Site | None = Relationship(
+        back_populates="zones", sa_relationship=sa_relationship("Site", back_populates="zones")
+    )
+    observations: list["Observation"] = Relationship(
+        back_populates="zone", sa_relationship=sa_relationship("Observation", back_populates="zone")
+    )
+    work_events: list["WorkEvent"] = Relationship(
+        back_populates="zone", sa_relationship=sa_relationship("WorkEvent", back_populates="zone")
+    )
 
 
 class Taxon(SQLModel, TimestampMixin, table=True):
@@ -112,13 +95,10 @@ class Taxon(SQLModel, TimestampMixin, table=True):
     meta: dict[str, Any] = Field(
         default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}")
     )
-
-    observations: list[Observation] = Relationship(back_populates="taxon")
-
-
-# =============================================================================
-# Observation
-# =============================================================================
+    observations: list["Observation"] = Relationship(
+        back_populates="taxon",
+        sa_relationship=sa_relationship("Observation", back_populates="taxon"),
+    )
 
 
 class HealthStatus(StrEnum):
@@ -146,14 +126,18 @@ class Observation(SQLModel, TimestampMixin, table=True):
     )
     notes: str | None = None
 
-    site: Site | None = Relationship(back_populates="observations")
-    zone: Zone | None = Relationship(back_populates="observations")
-    taxon: Taxon | None = Relationship(back_populates="observations")
-
-
-# =============================================================================
-# WorkEvent (work log / events)
-# =============================================================================
+    site: Site | None = Relationship(
+        back_populates="observations",
+        sa_relationship=sa_relationship("Site", back_populates="observations"),
+    )
+    zone: Zone | None = Relationship(
+        back_populates="observations",
+        sa_relationship=sa_relationship("Zone", back_populates="observations"),
+    )
+    taxon: Taxon | None = Relationship(
+        back_populates="observations",
+        sa_relationship=sa_relationship("Taxon", back_populates="observations"),
+    )
 
 
 class WorkEvent(SQLModel, TimestampMixin, table=True):
@@ -172,14 +156,14 @@ class WorkEvent(SQLModel, TimestampMixin, table=True):
     meta: dict[str, Any] = Field(
         default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}")
     )
-
-    site: Site | None = Relationship(back_populates="work_events")
-    zone: Zone | None = Relationship(back_populates="work_events")
-
-
-# =============================================================================
-# PhotoPoint
-# =============================================================================
+    site: Site | None = Relationship(
+        back_populates="work_events",
+        sa_relationship=sa_relationship("Site", back_populates="work_events"),
+    )
+    zone: Zone | None = Relationship(
+        back_populates="work_events",
+        sa_relationship=sa_relationship("Zone", back_populates="work_events"),
+    )
 
 
 class PhotoPoint(SQLModel, TimestampMixin, table=True):
@@ -195,5 +179,7 @@ class PhotoPoint(SQLModel, TimestampMixin, table=True):
     meta: dict[str, Any] = Field(
         default_factory=dict, sa_column=Column(JSON, nullable=False, server_default="{}")
     )
-
-    site: Site | None = Relationship(back_populates="photo_points")
+    site: Site | None = Relationship(
+        back_populates="photo_points",
+        sa_relationship=sa_relationship("Site", back_populates="photo_points"),
+    )
