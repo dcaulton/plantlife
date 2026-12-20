@@ -46,16 +46,16 @@ class Site(SQLModel, TimestampMixin, table=True):
     )
 
     zones: list["Zone"] = Relationship(
-        back_populates="site", sa_relationship=sa_relationship("Zone", back_populates="site")
+        back_populates="site", sa_relationship=sa_relationship("Zone", back_populates="site", lazy="selectin")
     )
     observations: list["Observation"] = Relationship(
-        back_populates="site", sa_relationship=sa_relationship("Observation", back_populates="site")
+        back_populates="site", sa_relationship=sa_relationship("Observation", back_populates="site", lazy="selectin")
     )
     work_events: list["WorkEvent"] = Relationship(
-        back_populates="site", sa_relationship=sa_relationship("WorkEvent", back_populates="site")
+        back_populates="site", sa_relationship=sa_relationship("WorkEvent", back_populates="site", lazy="selectin")
     )
     photo_points: list["PhotoPoint"] = Relationship(
-        back_populates="site", sa_relationship=sa_relationship("PhotoPoint", back_populates="site")
+        back_populates="site", sa_relationship=sa_relationship("PhotoPoint", back_populates="site", lazy="selectin")
     )
 
 
@@ -73,13 +73,13 @@ class Zone(SQLModel, TimestampMixin, table=True):
     )
 
     site: Site | None = Relationship(
-        back_populates="zones", sa_relationship=sa_relationship("Site", back_populates="zones")
+        back_populates="zones", sa_relationship=sa_relationship("Site", back_populates="zones", lazy="selectin")
     )
     observations: list["Observation"] = Relationship(
-        back_populates="zone", sa_relationship=sa_relationship("Observation", back_populates="zone")
+        back_populates="zone", sa_relationship=sa_relationship("Observation", back_populates="zone", lazy="selectin")
     )
     work_events: list["WorkEvent"] = Relationship(
-        back_populates="zone", sa_relationship=sa_relationship("WorkEvent", back_populates="zone")
+        back_populates="zone", sa_relationship=sa_relationship("WorkEvent", back_populates="zone", lazy="selectin")
     )
 
 
@@ -97,7 +97,7 @@ class Taxon(SQLModel, TimestampMixin, table=True):
     )
     observations: list["Observation"] = Relationship(
         back_populates="taxon",
-        sa_relationship=sa_relationship("Observation", back_populates="taxon"),
+        sa_relationship=sa_relationship("Observation", back_populates="taxon", lazy="selectin"),
     )
 
 
@@ -128,15 +128,15 @@ class Observation(SQLModel, TimestampMixin, table=True):
 
     site: Site | None = Relationship(
         back_populates="observations",
-        sa_relationship=sa_relationship("Site", back_populates="observations"),
+        sa_relationship=sa_relationship("Site", back_populates="observations", lazy="selectin"),
     )
     zone: Zone | None = Relationship(
         back_populates="observations",
-        sa_relationship=sa_relationship("Zone", back_populates="observations"),
+        sa_relationship=sa_relationship("Zone", back_populates="observations", lazy="selectin"),
     )
     taxon: Taxon | None = Relationship(
         back_populates="observations",
-        sa_relationship=sa_relationship("Taxon", back_populates="observations"),
+        sa_relationship=sa_relationship("Taxon", back_populates="observations", lazy="selectin"),
     )
 
 
@@ -158,11 +158,11 @@ class WorkEvent(SQLModel, TimestampMixin, table=True):
     )
     site: Site | None = Relationship(
         back_populates="work_events",
-        sa_relationship=sa_relationship("Site", back_populates="work_events"),
+        sa_relationship=sa_relationship("Site", back_populates="work_events", lazy="selectin"),
     )
     zone: Zone | None = Relationship(
         back_populates="work_events",
-        sa_relationship=sa_relationship("Zone", back_populates="work_events"),
+        sa_relationship=sa_relationship("Zone", back_populates="work_events", lazy="selectin"),
     )
 
 
@@ -181,5 +181,5 @@ class PhotoPoint(SQLModel, TimestampMixin, table=True):
     )
     site: Site | None = Relationship(
         back_populates="photo_points",
-        sa_relationship=sa_relationship("Site", back_populates="photo_points"),
+        sa_relationship=sa_relationship("Site", back_populates="photo_points", lazy="selectin"),
     )

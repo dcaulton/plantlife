@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload, Load
 from sqlmodel import select
 
 from plantlife.db.models import Zone
@@ -10,10 +11,19 @@ from plantlife.db.session import get_db
 
 router = APIRouter(prefix="/zones", tags=["Zones"])
 
+def zone_eager_load() -> list[Load]:
+    """Reusable eager loading options for Site queries."""
+    return [
+        selectinload(Zone.observations),
+        selectinload(Zone.work_events),
+    ]
 
 @router.get("/")
 async def list_zones(db: Annotated[AsyncSession, Depends(get_db)]) -> Sequence[Zone]:
-    result = await db.execute(select(Zone))
+    result = await db.execute(
+        select(Zone)
+        .options(*zone_eager_load())
+    )
     return result.scalars().all()
 
 
